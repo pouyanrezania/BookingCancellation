@@ -1,4 +1,27 @@
-# Hotel Booking Cancellation Analysis
+# Hotel Revenue and Cancellation Dashboard
+
+Why did room value rise when more guests canceled? I compared January through August in 2016 and 2017 at two hotels. Estimated room value rose 23.2%, even as the cancellation rate went from 34.9% to 38.8%.
+
+[Download my interactive dashboard](https://raw.githubusercontent.com/pouyanrezania/BookingCancellation/main/index.html) · [Monthly results](monthly.csv) · [SQL](revenue.sql) · [Python](revenue.py)
+
+Save index.html and open it in a browser to switch between hotels. It works offline.
+
+![The dashboard compares monthly room values and separates rate changes from nights stayed.](preview.png)
+
+## What I would check first
+
+The city hotel accounted for about 64% of the increase and had the higher cancellation rate. I'd start there and check which booking channels had the most late cancellations. I would need resale and refund data before estimating any loss.
+
+## How I separated rate and volume
+
+1. I used the same eight arrival months in each year because the data ends in August 2017. I kept 77,005 bookings with guests, positive nights and a nonnegative rate. I kept cancellations when counting bookings.
+2. For completed stays I multiplied the average daily rate by the nights booked. I grouped the whole stay under its arrival month. This estimates room value and does not measure cash collected.
+3. I priced the 7,301 additional nights at the 2016 average rate. That accounted for 732,099 of the increase. Applying the rate difference to 2017 nights explained the remaining 1,115,595, about 60%. A change in room mix can also move the average rate.
+4. My script checks each monthly group and compares the total with a separate sum from the raw rows. The dashboard checks the two effects against the total change every time I switch hotels.
+
+Download [hotels.csv](https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2020/2020-02-11/hotels.csv) and run `python3 revenue.py hotels.csv` to rebuild the dashboard and CSV. This part uses only Python's standard library.
+
+## Hotel Booking Cancellation Analysis
 
 Could a hotel estimate cancellation risk using information from a booking? I compared logistic regression and a random forest on 26,565 later bookings. About 31.6% of them were canceled.
 
