@@ -1,10 +1,10 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hotel revenue drivers | Pouyan Rezania</title>
 <style>
-*{box-sizing:border-box}body{background:#edf3f4;color:#112942;margin:0;font:16px/1.5 system-ui}main{max-width:1070px;margin:24px auto;padding:0 20px}
+*{box-sizing:border-box}body{background:#edf3f4;color:#112942;margin:0;font:16px/1.5 Arial,sans-serif}main{max-width:1070px;margin:24px auto;padding:0 20px}
 header,article{background:white;padding:20px 24px;border-radius:15px}header{background:#102940;color:white;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
 h1,h2,p{margin:0}h1{font-size:29px}h2{font-size:19px;margin-bottom:12px}small{color:#b1eee0;letter-spacing:2px;font-weight:650}
-select{padding:10px;border-radius:7px;background:white;font:inherit;color:#102940;border:0}
+select{width:175px;height:48px;line-height:normal;padding:6px;border-radius:7px;background:white;font:inherit;color:#102940;border:0}
 section{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}b{display:block;font-size:27px}em{font-style:normal;color:#076d61}aside{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
 .row{display:grid;grid-template-columns:38px 1fr 80px;align-items:center;margin:9px 0;font-size:14px}i{display:block;height:8px;border-radius:0 5px 5px 0;background:#a5bace;margin:3px 0}i+i{background:#068477}.row span:last-child{text-align:right}
 hr{border:0;border-top:1px solid #d5e1e5;margin:15px 0}footer{font-size:13px;color:#425c6c;margin:14px 3px}
@@ -33,7 +33,7 @@ function render(){
  const pairs=months.map((m,i)=>[total(2016,i+1).v,total(2017,i+1).v]);
  const peak=Math.max(...pairs.flat());
  const bars=pairs.map(([x,y],i)=>'<div class="row" title="2016: '+fmt(x)+' / 2017: '+fmt(y)+'">'+months[i]+'<span><i style="width:'+100*x/peak+'%"></i><i style="width:'+100*y/peak+'%"></i></span><span>'+pct(y/x-1)+'</span></div>').join('');
- document.querySelector('#report').innerHTML='<section>'+card('2017 estimated room value',fmt(b.v),pct(b.v/a.v-1)+' vs. 2016')+card('Nights stayed',fmt(b.n),fmt(a.n)+' in 2016')+card('Cancellation rate',pct(b.c),pct(a.c)+' in 2016')+'</section><aside><article><h2>Monthly value and year-over-year change</h2>■ 2016 &nbsp; <em>■ 2017</em>'+bars+'</article><article><h2>Where the change came from</h2>More or fewer nights<b>'+fmt(volume)+'</b>At the 2016 average rate<hr>Change in nightly rate<b>'+fmt(rate)+'</b>At the 2017 number of nights<hr>Net change<em><b>'+fmt(b.v-a.v)+'</b></em>From '+fmt(a.v)+' to '+fmt(b.v)+'</article></aside>';
+ document.querySelector('#report').innerHTML='<section>'+card('2017 estimated room value',fmt(b.v),pct(b.v/a.v-1)+' vs. 2016')+card('Nights stayed',fmt(b.n),fmt(a.n)+' in 2016')+card('Cancellation rate',pct(b.c),pct(a.c)+' in 2016')+'</section><aside><article><h2>Monthly value and year-over-year change</h2><span style="color:#617a9a">■ 2016</span> &nbsp; <em>■ 2017</em>'+bars+'</article><article><h2>Where the change came from</h2>More or fewer nights<b>'+fmt(volume)+'</b>At the 2016 average rate<hr>Change in nightly rate<b>'+fmt(rate)+'</b>At the 2017 number of nights<hr>Net change<em><b>'+fmt(b.v-a.v)+'</b></em>From '+fmt(a.v)+' to '+fmt(b.v)+'</article></aside>';
 }
 hotel.onchange=render;render();
 </script></html>
