@@ -12,12 +12,20 @@ A cancellation prediction is only useful if the outcome was already known when t
 
 ## Project workflow
 
-1. Define the question and identify the required source fields.
-2. Inspect and prepare the data, including missing values, keys, and time fields.
-3. Build the relevant features, summaries, or model inputs.
-4. Compare methods or validate the outputs against a suitable reference.
-5. Review results, limitations, and possible sources of error.
-6. Save the outputs and document how the analysis can be reproduced.
+1. Read the hotel booking records and reconstruct approximate booking dates by subtracting `lead_time` from arrival dates.
+2. Use `reservation_status_date` to require that training outcomes were known before the 2017 cutoff.
+3. Keep later bookings for testing and select lead time, stay length, party size, repeat status and hotel type as predictors.
+4. Fit a scaled logistic regression and a random forest, then compare ROC-AUC, average precision and Brier score.
+5. Separately calculate booked nights and estimated room value in `revenue.py` and `revenue.sql`; avoid calling that estimate collected revenue.
+6. Export `scores.csv`, monthly summaries and the offline dashboard, keeping predictive and descriptive results separate.
+
+## Key code decisions
+
+- `booked = arrival - pd.to_timedelta`: Subtracting lead time estimates when the reservation was made. The cutoff must apply to booking time, not arrival time.
+- `train = (booked < cutoff) & (closed < cutoff)`: A booking belongs in training only if it was booked and its cancellation outcome was known before 2017.
+- `test = booked >= cutoff`: Later bookings form the test population, rather than a random sample mixed with earlier bookings.
+- `StandardScaler()`: The scaler is inside the logistic pipeline, so it learns its parameters from the training rows during fit.
+- `brier_score_loss`: Brier score checks probability error, which matters if cancellation scores inform staffing.
 
 ## Main source file: `hotel_cancellation.py`
 
@@ -34,7 +42,7 @@ The table follows the actual file **line by line**, including imports, comments 
 | 7 | `from sklearn.ensemble import RandomForestClassifier` | Imports RandomForestClassifier from sklearn.ensemble so this script can use those functions or models. |
 | 8 | `from sklearn.preprocessing import StandardScaler` | Imports StandardScaler from sklearn.preprocessing so this script can use those functions or models. |
 | 9 | `from sklearn.pipeline import make_pipeline` | Imports make_pipeline from sklearn.pipeline so this script can use those functions or models. |
-| 10 | `from sklearn.metrics import average_precision_score, roc_auc_score, brier_score_loss` | Imports average_precision_score, roc_auc_score, brier_score_loss from sklearn.metrics so this script can use those functions or models. |
+| 10 | `from sklearn.metrics import average_precision_score, roc_auc_score, brier_score_loss` | Brier score checks probability error, which matters if cancellation scores inform staffing. |
 | 11 | ` ` | Blank line separating logical steps for readability. |
 | 12 | `source = "https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2020/2020-02-11/hotels.csv"` | Assigns the expression "https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2020/2020-02-11/hotels.csv" to source; this prepares a value used by the next analysis step. |
 | 13 | `data = pd.read_csv(sys.argv[1] if len(sys.argv) &gt; 1 else source)` | Reads the specified CSV into data for analysis. |
@@ -47,7 +55,7 @@ The table follows the actual file **line by line**, including imports, comments 
 | 20 | `    format="%Y %B %d",` | Assigns the expression "%Y %B %d", to format; this prepares a value used by the next analysis step. |
 | 21 | `)` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
 | 22 | `# Back up from arrival to estimate the booking day.` | Documents the reason for the next operation:  |
-| 23 | `booked = arrival - pd.to_timedelta(data.lead_time, unit="D")` | Assigns the expression arrival - pd.to_timedelta(data.lead_time, unit="D") to booked; this prepares a value used by the next analysis step. |
+| 23 | `booked = arrival - pd.to_timedelta(data.lead_time, unit="D")` | Subtracting lead time estimates when the reservation was made. The cutoff must apply to booking time, not arrival time. |
 | 24 | `closed = pd.to_datetime(data.reservation_status_date)` | Assigns the expression pd.to_datetime(data.reservation_status_date) to closed; this prepares a value used by the next analysis step. |
 | 25 | `cutoff = pd.Timestamp("2017-01-01")` | Assigns the expression pd.Timestamp("2017-01-01") to cutoff; this prepares a value used by the next analysis step. |
 | 26 | `# Use only outcomes already known when the test period begins.` | Documents the reason for the next operation:  |
@@ -66,7 +74,7 @@ The table follows the actual file **line by line**, including imports, comments 
 | 39 | `x["city_hotel"] = data.hotel.eq("City Hotel").astype(int)` | Creates or updates column "city_hotel" in x using data.hotel.eq("City Hotel").astype(int). |
 | 40 | `y = data.is_canceled` | Assigns the expression data.is_canceled to y; this prepares a value used by the next analysis step. |
 | 41 | `models = {` | Assigns the expression { to models; this prepares a value used by the next analysis step. |
-| 42 | `    "logistic": make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)),` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
+| 42 | `    "logistic": make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)),` | The scaler is inside the logistic pipeline, so it learns its parameters from the training rows during fit. |
 | 43 | `    "forest": RandomForestClassifier(` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
 | 44 | `        n_estimators=80, min_samples_leaf=40, random_state=42` | Assigns the expression 80, min_samples_leaf=40, random_state=42 to n_estimators; this prepares a value used by the next analysis step. |
 | 45 | `    ),` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
@@ -81,7 +89,7 @@ The table follows the actual file **line by line**, including imports, comments 
 | 54 | `            name,` | Adds an argument or element to the multiline operation being built here. |
 | 55 | `            roc_auc_score(y[test], probability),` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
 | 56 | `            average_precision_score(y[test], probability),` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
-| 57 | `            brier_score_loss(y[test], probability),` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
+| 57 | `            brier_score_loss(y[test], probability),` | Brier score checks probability error, which matters if cancellation scores inform staffing. |
 | 58 | `        ]` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
 | 59 | `    )` | Closes or separates the multiline expression begun above; it does not run a separate analysis step. |
 | 60 | `result = pd.DataFrame(rows, columns=["model", "roc_auc", "average_precision", "brier"])` | Creates a structured pandas table called result to organize features or results. |
