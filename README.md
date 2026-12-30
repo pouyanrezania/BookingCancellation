@@ -2,6 +2,8 @@
 
 Could a hotel estimate cancellation risk using information from a booking? I compared logistic regression and a random forest on 26,565 later bookings. About 31.6% of them were canceled.
 
+![Ranking cancellation risk](results.svg)
+
 | Model | ROC-AUC | Average precision | Brier score |
 |---|---:|---:|---:|
 | Logistic regression | 0.6447 | 0.4066 | 0.2073 |
@@ -27,3 +29,5 @@ python3 hotel_cancellation.py
 ~~~
 
 The script reads [Hotel Booking Demand via TidyTuesday](https://github.com/rfordatascience/tidytuesday/tree/master/data/2020/2020-02-11) by Nuno Antonio, Ana de Almeida and Luis Nunes. To use a local copy, append the path to hotels.csv. [Saved scores](scores.csv)
+
+[More projects by Pouyan Rezania](https://github.com/pouyanrezania)
