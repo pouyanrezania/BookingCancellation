@@ -1,0 +1,3 @@
+model,roc_auc,average_precision,brier
+logistic,0.64465,0.40658,0.20732
+forest,0.66615,0.42535,0.20161

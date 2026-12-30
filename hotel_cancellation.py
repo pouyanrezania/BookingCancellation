@@ -1,32 +1,61 @@
+"""Compare cancellation risk scores across booking dates."""
 
+from pathlib import Path
+import sys
 import pandas as pd
-from sklearn.model_selection import train_test_split
-from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, confusion_matrix
-import seaborn as sns
-import matplotlib.pyplot as plt
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.metrics import average_precision_score, roc_auc_score, brier_score_loss
 
-data = pd.read_csv("data/hotel_bookings.csv")
-data = data.dropna()
-data['special_request_ratio'] = data['total_of_special_requests'] / (data['stays_in_weekend_nights'] + data['stays_in_week_nights'] + 1)
-
-X = data[['lead_time', 'adr', 'special_request_ratio']]
-y = data['is_canceled']
-
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
-
-lr = LogisticRegression(max_iter=500)
-lr.fit(X_train, y_train)
-y_pred_lr = lr.predict(X_test)
-
-rf = RandomForestClassifier(n_estimators=100, random_state=42)
-rf.fit(X_train, y_train)
-y_pred_rf = rf.predict(X_test)
-
-print("Logistic Regression Accuracy:", accuracy_score(y_test, y_pred_lr))
-print("Random Forest Accuracy:", accuracy_score(y_test, y_pred_rf))
-
-cm = confusion_matrix(y_test, y_pred_rf)
-sns.heatmap(cm, annot=True, fmt="d")
-plt.show()
+source = "https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2020/2020-02-11/hotels.csv"
+data = pd.read_csv(sys.argv[1] if len(sys.argv) > 1 else source)
+arrival = pd.to_datetime(
+    data.arrival_date_year.astype(str)
+    + " "
+    + data.arrival_date_month
+    + " "
+    + data.arrival_date_day_of_month.astype(str),
+    format="%Y %B %d",
+)
+booked = arrival - pd.to_timedelta(data.lead_time, unit="D")
+closed = pd.to_datetime(data.reservation_status_date)
+cutoff = pd.Timestamp("2017-01-01")
+# Use only outcomes already known when the test period begins.
+train = (booked < cutoff) & (closed < cutoff)
+test = booked >= cutoff
+assert not (train & test).any()
+x = data[
+    [
+        "lead_time",
+        "stays_in_weekend_nights",
+        "stays_in_week_nights",
+        "adults",
+        "is_repeated_guest",
+    ]
+].copy()
+x["city_hotel"] = data.hotel.eq("City Hotel").astype(int)
+y = data.is_canceled
+models = {
+    "logistic": make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)),
+    "forest": RandomForestClassifier(
+        n_estimators=80, min_samples_leaf=40, random_state=42
+    ),
+}
+rows = []
+for name, model in models.items():
+    model.fit(x[train], y[train])
+    probability = model.predict_proba(x[test])[:, 1]
+    rows.append(
+        [
+            name,
+            roc_auc_score(y[test], probability),
+            average_precision_score(y[test], probability),
+            brier_score_loss(y[test], probability),
+        ]
+    )
+result = pd.DataFrame(rows, columns=["model", "roc_auc", "average_precision", "brier"])
+print(train.sum(), test.sum(), y[test].mean())
+print(result.round(4).to_string(index=False))
+result.to_csv(Path(__file__).with_name("scores.csv"), index=False, float_format="%.5f")
