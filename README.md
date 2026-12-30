@@ -66,3 +66,11 @@ I started with the dates. The file ends in August, so I compared January through
 **How did I check the result?** I rebuilt the total from the individual bookings in [Python](revenue.py). Then I asked what the extra 7,301 nights would have been worth at the old average rate. That explained about 40% of the increase. The remaining 60% came from the change in average rate. A different mix of rooms could explain some of that change.
 
 The dashboard lets me repeat the comparison for each hotel. I'd look into the city hotel first because it contributed most of the growth and had more cancellations as a share of bookings. I also tested a cancellation model separately, using only outcomes resolved before training ended. To estimate actual lost revenue, I'd still need refunds and information about which rooms were resold.
+
+## What I would tell a hotel manager
+
+The 23.2% increase is estimated room value, not collected revenue. More completed nights and a higher average daily rate both contributed, even while cancellations increased. I would focus first on the city hotel, but I would not put a dollar figure on cancellation losses without refunds, resale and actual payment records. The dashboard helps narrow down where to investigate; it does not establish why guests canceled.
+
+## How I would describe this project in an interview
+
+I began with a business question that looked contradictory: how could room value rise while more bookings were canceled? I compared matching months across two years, calculated cancellation rates from eligible bookings, and estimated room value only for completed stays. I then separated the change into additional nights and changes in average rate, checking the totals against the source rows. I also ran a separate cancellation-risk experiment. The most important part was keeping estimated room value distinct from cash revenue.
