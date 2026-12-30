@@ -1,10 +1,10 @@
 # Hotel Revenue and Cancellation Dashboard
 
-**[Interview walkthrough + line-by-line explanation of the main Python script](INTERVIEW_CODE_WALKTHROUGH.md)** · **[Supporting Python and SQL code explained](ADDITIONAL_CODE_WALKTHROUGH.md)**
+**[Project and Code Explain Step by Step](project%20and%20code%20explain%20step%20by%20step.md)**
 
 Why did room value rise when more guests canceled? I compared January through August in 2016 and 2017 at two hotels. Estimated room value rose 23.2%, even as the cancellation rate went from 34.9% to 38.8%.
 
-[How I would explain this in an interview](#my-walkthrough)
+[Project workflow](project%20and%20code%20explain%20step%20by%20step.md)
 
 [Download my interactive dashboard](https://raw.githubusercontent.com/pouyanrezania/BookingCancellation/main/index.html) · [Monthly results](monthly.csv) · [SQL](revenue.sql) · [Python](revenue.py)
 
