@@ -2,6 +2,8 @@
 
 Why did room value rise when more guests canceled? I compared January through August in 2016 and 2017 at two hotels. Estimated room value rose 23.2%, even as the cancellation rate went from 34.9% to 38.8%.
 
+[How I would explain this in an interview](#my-walkthrough)
+
 [Download my interactive dashboard](https://raw.githubusercontent.com/pouyanrezania/BookingCancellation/main/index.html) · [Monthly results](monthly.csv) · [SQL](revenue.sql) · [Python](revenue.py)
 
 Save index.html and open it in a browser to switch between hotels. It works offline.
@@ -54,3 +56,13 @@ python3 hotel_cancellation.py
 The script reads [Hotel Booking Demand via TidyTuesday](https://github.com/rfordatascience/tidytuesday/tree/master/data/2020/2020-02-11) by Nuno Antonio, Ana de Almeida and Luis Nunes. To use a local copy, append the path to hotels.csv. [Saved scores](scores.csv)
 
 [More projects by Pouyan Rezania](https://github.com/pouyanrezania)
+
+## My walkthrough
+
+**What got me interested?** I saw cancellations going up, but estimated room value was going up too. I wanted to explain how both could happen.
+
+I started with the dates. The file ends in August, so I compared January through August in both years. I used [SQL](revenue.sql) to count all eligible reservations for the cancellation rate. For room value I only counted stays that went ahead. Otherwise I would have included nights nobody used.
+
+**How did I check the result?** I rebuilt the total from the individual bookings in [Python](revenue.py). Then I asked what the extra 7,301 nights would have been worth at the old average rate. That explained about 40% of the increase. The remaining 60% came from the change in average rate. A different mix of rooms could explain some of that change.
+
+The dashboard lets me repeat the comparison for each hotel. I'd look into the city hotel first because it contributed most of the growth and had more cancellations as a share of bookings. I also tested a cancellation model separately, using only outcomes resolved before training ended. To estimate actual lost revenue, I'd still need refunds and information about which rooms were resold.

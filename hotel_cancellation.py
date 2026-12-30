@@ -19,6 +19,7 @@ arrival = pd.to_datetime(
     + data.arrival_date_day_of_month.astype(str),
     format="%Y %B %d",
 )
+# Back up from arrival to estimate the booking day.
 booked = arrival - pd.to_timedelta(data.lead_time, unit="D")
 closed = pd.to_datetime(data.reservation_status_date)
 cutoff = pd.Timestamp("2017-01-01")
@@ -46,6 +47,7 @@ models = {
 rows = []
 for name, model in models.items():
     model.fit(x[train], y[train])
+    # Save the chance of cancellation for each test booking.
     probability = model.predict_proba(x[test])[:, 1]
     rows.append(
         [
